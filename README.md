@@ -6,7 +6,7 @@
 An end-to-end DevOps project that provisions an **Amazon EKS** cluster and deploys a **11-microservice e-commerce application** ("Online Boutique") to it, with **Jenkins** driving the CI/CD pipeline and **Docker Hub** as the image registry.
 
 
-<img width="257" height="150" alt="architecture-3d" src="https://github.com/user-attachments/assets/ed88babd-d04e-4eb6-9abb-3c1e7729324a" />
+<img width="700" height="500" alt="architecture-3d" src="https://github.com/user-attachments/assets/ed88babd-d04e-4eb6-9abb-3c1e7729324a" />
 
 ---
 
@@ -122,7 +122,10 @@ Corresponding EC2 worker instances backing the node group:
 
 Jenkins is configured with a **Multibranch Pipeline**, with one branch per microservice, allowing each service to be built and deployed independently:
 
-![Jenkins multibranch pipeline](assets/cicd/01-jenkins-multibranch-pipeline.png)
+
+<img width="940" height="411" alt="image" src="https://github.com/user-attachments/assets/15a08233-2dee-4848-9dcd-323c6c7f6565" />
+
+
 
 The deployment stage of the pipeline (`Jenkinsfile`) authenticates to the EKS cluster and applies the Kubernetes manifests:
 
@@ -165,7 +168,8 @@ All 11 microservices, along with their Kubernetes `Deployment` and `Service` obj
 
 Once applied, the `Verify Deployment` stage confirms every service is up, with the `frontend` service exposed internally via `NodePort` and externally via a `LoadBalancer`:
 
-![kubectl get svc output](assets/deployment/01-kubectl-get-svc.png)
+<img width="940" height="182" alt="image" src="https://github.com/user-attachments/assets/ebf9c077-2a49-4993-90ca-cf8d454d4234" />
+
 
 | Service                 | Type         | Port      |
 |--------------------------|--------------|-----------|
@@ -188,7 +192,7 @@ Once applied, the `Verify Deployment` stage confirms every service is up, with t
 
 1. **Set up the CI/CD server**
    ```bash
-   bash tools.sh   # installs git, java, jenkins, docker
+   sh tools.sh   # installs git, java, jenkins, docker
    ```
 2. **Create the EKS cluster**
    ```bash
@@ -211,19 +215,22 @@ Once the `frontend-external` LoadBalancer service provisions its AWS ELB endpoin
 
 **Homepage — product listing**
 
-![Application homepage](assets/app-screenshots/01-homepage.png)
+<img width="500" height="469" alt="image" src="https://github.com/user-attachments/assets/fa2e5c16-0aee-4a41-afe4-6d43174de4c2" />
+
 
 **Product detail page**
 
-![Product detail page](assets/app-screenshots/02-product-page.png)
+<img width="500" height="457" alt="image" src="https://github.com/user-attachments/assets/9b33388b-0795-467e-815f-53b7e9744e4e" />
+
 
 **Recommended products (recommendationservice + adservice)**
 
-![Recommended products](assets/app-screenshots/03-recommendations.png)
+**<img width="500" height="348" alt="image" src="https://github.com/user-attachments/assets/ad7a44f1-23d9-481a-be59-7cb5440119fc" />**
 
 **Cart & shipping details (cartservice + checkoutservice)**
 
-![Cart and shipping details](assets/app-screenshots/04-cart-shipping.png)
+<img width="500" height="429" alt="image" src="https://github.com/user-attachments/assets/e2c534fa-36c2-4583-ab1b-8c7c0499d336" />
+
 
 ---
 

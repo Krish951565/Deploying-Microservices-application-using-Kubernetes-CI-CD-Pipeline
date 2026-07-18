@@ -10,42 +10,54 @@ An end-to-end DevOps project that provisions an **Amazon EKS** cluster and deplo
 
 ---
 
-Technology Details
+**Technology Details**
 
-GitHub
+**GitHub:**
+
 Hosts the project's source code, Kubernetes manifests, and Jenkinsfile. Jenkins pulls from this repository (via webhook or polling) to trigger the pipeline whenever changes are pushed, giving the project version control and a single source of truth for both application code and infrastructure-as-code.
 
-Jenkins
+**Jenkins:**
+
 The automation server that orchestrates the entire CI/CD process. Installed directly on an EC2 instance via the official pkg.jenkins.io RPM repository and run as a systemd service. Configured with a Multibranch Pipeline, which auto-discovers one branch per microservice so each service (frontend, cartservice, checkoutservice, etc.) can be built, tested, and deployed independently without a shared, monolithic pipeline. The pipeline logic itself lives in a Jenkinsfile, keeping the build/deploy steps versioned alongside the code.
 
-Docker
+**Docker:**
+
 Used to containerize each microservice into a lightweight, portable, and reproducible image. Docker was installed on the same EC2 instance as Jenkins, and the jenkins user was granted access to the Docker socket (chmod 777 /var/run/docker.sock) so pipeline stages can build and run Docker commands directly. Running each service as its own container guarantees consistent behavior across development, testing, and the EKS environment.
 
-Docker Hub
+**Docker Hub:**
+
 The public container registry (krish889/*) where all 11 built microservice images are pushed after a successful build. Kubernetes then pulls these exact images by tag when creating pods on the EKS worker nodes, ensuring the same tested artifact runs in the cluster.
 
-Kubernetes (Amazon EKS)
+**Kubernetes (Amazon EKS):**
+
 The container orchestration platform running the application. Amazon EKS (Elastic Kubernetes Service) provides a fully managed Kubernetes control plane (version 1.34), removing the operational burden of running and patching etcd and the API server manually. Kubernetes handles scheduling, self-healing (via liveness/readiness probes), service discovery, and internal load balancing across the 11 microservice Deployments and Services defined in deployment-service.yml, all isolated inside the webapps namespace.
 
-eksctl
+**eksctl:**
+
 The official AWS CLI-style tool for creating and managing EKS clusters. Used here to provision the MYEKS cluster and its managed node group in a single declarative command, instead of manually configuring VPCs, subnets, IAM roles, and the control plane through the console.
 
-kubectl
+**kubectl:**
+
 The primary Kubernetes command-line client used both interactively (kubectl get nodes, kubectl get svc -n webapps) and inside the Jenkins pipeline (kubectl apply -f deployment-service.yml) to apply manifests, inspect cluster state, and verify that services and pods came up correctly after every deployment.
 
-AWS EC2
+**AWS EC2:**
+
 Provides the underlying virtual machines for two purposes in this project: (1) a dedicated instance running Jenkins and Docker as the CI/CD control server, and (2) the worker nodes (t3.medium, auto-scaled 2–4) that make up the EKS managed node group and actually run the application pods.
 
-AWS ELB (Elastic Load Balancer)
+**AWS ELB (Elastic Load Balancer):**
+
 Automatically provisioned by Kubernetes when the frontend-external Service is created with type: LoadBalancer. It exposes the frontend microservice to the public internet on port 80, distributing incoming user traffic across the frontend pods running on the worker nodes.
 
-Java 21 (Amazon Corretto)
+**Java 21 (Amazon Corretto):**
+
 Amazon's free, production-ready OpenJDK distribution, installed on the Jenkins/Docker EC2 instance. Jenkins itself runs on the JVM, so Java is a prerequisite for the Jenkins service to start.
 
-Redis
+**Redis:**
+
 Deployed as the redis-cart service (using the official redis:alpine image) to provide fast, in-memory storage for shopping cart data used by cartservice.
 
-Amazon Linux 2023
+**Amazon Linux 2023:**
+
 The AMI type used for the EKS-managed worker nodes, chosen for its tight AWS integration, small footprint, and long-term security patch support.
 
 ---
